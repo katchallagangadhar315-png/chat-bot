@@ -79,7 +79,11 @@ REQUIRED_CORS_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
 ]
-cors_allow_origins = list(dict.fromkeys([*REQUIRED_CORS_ORIGINS, *settings.cors_origins]))
+cors_allow_origins = [
+    origin
+    for origin in dict.fromkeys([*REQUIRED_CORS_ORIGINS, *settings.cors_origins])
+    if origin and origin != "*"
+]
 
 app.add_middleware(
     CORSMiddleware,
