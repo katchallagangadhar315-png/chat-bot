@@ -73,13 +73,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Restrict CORS strictly to configured origins
+# Allow configured origins plus required Vercel frontend and local dev origins
+REQUIRED_CORS_ORIGINS = [
+    "https://chat-bot-frontend-pearl.vercel.app",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+cors_allow_origins = list(dict.fromkeys([*REQUIRED_CORS_ORIGINS, *settings.cors_origins]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=cors_allow_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

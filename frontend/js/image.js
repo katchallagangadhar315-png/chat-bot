@@ -1,6 +1,6 @@
 /* Image attachments, drag-and-drop, clipboard paste, authenticated loader, lightbox, and generation UI */
 
-import { getToken, showToast } from "./api.js";
+import { getToken, resolveApiUrl, showToast } from "./api.js";
 
 export const MAX_IMAGES_PER_MESSAGE = 4;
 const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
@@ -10,11 +10,12 @@ const blobUrlCache = new Map();
 
 export async function fetchAuthenticatedImageBlobUrl(url) {
   if (!url) return "";
-  if (url.startsWith("blob:") || url.startsWith("data:")) return url;
-  if (blobUrlCache.has(url)) return blobUrlCache.get(url);
+  const resolvedUrl = resolveApiUrl(url);
+  if (resolvedUrl.startsWith("blob:") || resolvedUrl.startsWith("data:")) return resolvedUrl;
+  if (blobUrlCache.has(resolvedUrl)) return blobUrlCache.get(resolvedUrl);
 
   const token = getToken();
-  const res = await fetch(url, {
+  const res = await fetch(resolvedUrl, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
@@ -22,7 +23,7 @@ export async function fetchAuthenticatedImageBlobUrl(url) {
   }
   const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
-  blobUrlCache.set(url, objectUrl);
+  blobUrlCache.set(resolvedUrl, objectUrl);
   return objectUrl;
 }
 

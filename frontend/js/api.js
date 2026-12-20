@@ -1,6 +1,19 @@
 /* Fetch wrapper, JWT persistence, theme preference, and automatic retry/backoff */
 
-const API_BASE_URL = "https://chat-bot-backend-hthq.onrender.com";
+export const API_BASE_URL = "https://chat-bot-backend-hthq.onrender.com";
+
+export function resolveApiUrl(path) {
+  if (!path) return "";
+  if (
+    path.startsWith("http://") ||
+    path.startsWith("https://") ||
+    path.startsWith("blob:") ||
+    path.startsWith("data:")
+  ) {
+    return path;
+  }
+  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
 
 const STORAGE_KEYS = {
   TOKEN: "nova_access_token",

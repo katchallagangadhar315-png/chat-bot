@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'chatbot.db').as_posix()}"
 
     # CORS
-    ALLOWED_ORIGINS: str = "http://localhost:8000,http://127.0.0.1:8000"
+    ALLOWED_ORIGINS: str = "https://chat-bot-frontend-pearl.vercel.app,http://localhost:8000,http://127.0.0.1:8000"
 
     # Bot identity & scope
     BOT_NAME: str = "Chat-Gpt"
@@ -91,8 +91,8 @@ class Settings(BaseSettings):
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod
     def normalize_origins(cls, value: str) -> str:
-        """Normalize whitespace around comma-separated origins."""
-        return ",".join(origin.strip() for origin in str(value).split(",") if origin.strip())
+        """Normalize whitespace and trailing slashes around comma-separated origins."""
+        return ",".join(origin.strip().rstrip("/") for origin in str(value).split(",") if origin.strip().rstrip("/"))
 
     @property
     def is_hf_configured(self) -> bool:
@@ -117,7 +117,7 @@ class Settings(BaseSettings):
         """Return parsed list of allowed CORS origins."""
         if not self.ALLOWED_ORIGINS:
             return []
-        return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip()]
+        return [origin.strip().rstrip("/") for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip().rstrip("/")]
 
 
 @lru_cache

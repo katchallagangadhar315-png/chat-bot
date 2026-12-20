@@ -1,6 +1,7 @@
 /* Main Chat Application Controller */
 
 import {
+  API_BASE_URL,
   apiRequest,
   clearAuthSession,
   getToken,
@@ -183,7 +184,7 @@ function setExportButtonsVisible(visible) {
 async function downloadExport(format) {
   if (!state.activeConversationId) return;
   try {
-    const res = await fetch(`/api/conversations/${state.activeConversationId}/export?format=${format}`, {
+    const res = await fetch(`${API_BASE_URL}/api/conversations/${state.activeConversationId}/export?format=${format}`, {
       headers: { Authorization: `Bearer ${getToken()}` },
     });
     if (!res.ok) throw new Error("Export failed.");

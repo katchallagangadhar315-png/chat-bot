@@ -51,6 +51,23 @@ def test_health_and_docs(client):
     assert docs.status_code == 200
 
 
+def test_cors_preflight_vercel_origin(client):
+    tc, _ = client
+    origin = "https://chat-bot-frontend-pearl.vercel.app"
+    for path in ("/api/config/public", "/api/auth/register"):
+        opt = tc.options(
+            path,
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST" if "register" in path else "GET",
+                "Access-Control-Request-Headers": "Authorization, Content-Type",
+            },
+        )
+        assert opt.status_code == 200
+        assert opt.headers.get("access-control-allow-origin") == origin
+        assert opt.headers.get("access-control-allow-credentials") == "true"
+
+
 def test_gemini_settings_cleaning_and_env_path(monkeypatch):
     from app.config import ENV_FILE, Settings
 
