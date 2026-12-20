@@ -1,5 +1,7 @@
 /* Fetch wrapper, JWT persistence, theme preference, and automatic retry/backoff */
 
+const API_BASE_URL = "https://chat-bot-backend-hthq.onrender.com";
+
 const STORAGE_KEYS = {
   TOKEN: "nova_access_token",
   USER: "nova_user",
@@ -94,7 +96,7 @@ export async function apiRequest(path, options = {}) {
   let delay = 500;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      const response = await fetch(path, { ...fetchOptions, headers });
+      const response = await fetch(`${API_BASE_URL}${path}`, { ...fetchOptions, headers });
 
       if (response.status === 204) return null;
 
@@ -143,7 +145,7 @@ export async function streamChatRequest(payload, handlers, abortSignal) {
 
   let response;
   try {
-    response = await fetch("/api/chat/stream", {
+    response = await fetch(`${API_BASE_URL}/api/chat/stream`, {
       method: "POST",
       headers,
       body: isFormData ? payload : JSON.stringify(payload),
