@@ -1,0 +1,19 @@
+services:
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nova-chatbot
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=sqlite:////app/data/chatbot.db
+    volumes:
+      - ./uploads:/app/uploads
+      - chatbot_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  chatbot_data:

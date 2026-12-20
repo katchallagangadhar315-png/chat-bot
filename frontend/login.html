@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Chat-Gpt</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/chat-ui.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card" aria-labelledby="authHeading">
+    <div class="auth-header">
+      <img src="/assets/logo.svg" alt="Chat-Gpt logo" />
+      <h1 id="authHeading" style="margin:0 0 4px; font-size:1.35rem;">Chat-Gpt</h1>
+      <p id="botSubtitle" style="margin:0; font-size:0.86rem; color:var(--text-muted);">
+        Sign in to save conversations and upload knowledge-base documents
+      </p>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+      <button type="button" id="tabLogin" class="auth-tab active" role="tab" aria-selected="true">Log In</button>
+      <button type="button" id="tabRegister" class="auth-tab" role="tab" aria-selected="false">Register</button>
+    </div>
+
+    <div id="authError" class="auth-error hidden" role="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password" />
+      </div>
+      <button type="submit" id="loginSubmitBtn" class="btn-primary" style="width:100%;">Log In</button>
+    </form>
+
+    <form id="registerForm" class="hidden" novalidate>
+      <div class="form-group">
+        <label for="regUsername">Username</label>
+        <input id="regUsername" type="text" autocomplete="username" minlength="2" maxlength="50" required placeholder="Your name" />
+      </div>
+      <div class="form-group">
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="regPassword">Password (min 8 characters)</label>
+        <input id="regPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" />
+      </div>
+      <button type="submit" id="registerSubmitBtn" class="btn-primary" style="width:100%;">Create Account</button>
+    </form>
+
+    <div class="auth-divider">or</div>
+
+    <button type="button" id="guestBtn" class="btn-secondary" style="width:100%;">
+      Continue as Guest (limited messages)
+    </button>
+
+    <div style="margin-top:14px; display:flex; justify-content:center;">
+      <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Toggle color theme" title="Toggle theme">
+        Theme
+      </button>
+    </div>
+  </main>
+
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Chat-Gpt</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="btn-secondary" style="text-decoration:none;">← Back to Chat</a>
+      <span class="topbar-title">Admin Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="refreshBtn" class="btn-secondary">Refresh</button>
+      <button type="button" id="themeBtn" class="btn-icon" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <section id="statsGrid" class="stats-grid" aria-label="Summary metrics">
+      <div class="skeleton" style="height:86px;"></div>
+      <div class="skeleton" style="height:86px;"></div>
+      <div class="skeleton" style="height:86px;"></div>
+      <div class="skeleton" style="height:86px;"></div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel-card">
+        <h2>Daily Usage (Last 14 Days)</h2>
+        <canvas id="usageChart" width="680" height="240" style="width:100%; height:240px;"></canvas>
+      </div>
+      <div class="panel-card">
+        <h2>Feedback Ratio</h2>
+        <canvas id="feedbackChart" width="280" height="240" style="width:100%; height:240px;"></canvas>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Users</h2>
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Registered users">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Chats</th>
+              <th>Messages</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Flagged Messages</h2>
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Flagged messages">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Reason</th>
+              <th>Content</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="flaggedTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Recent Audit Logs</h2>
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Audit logs">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Event</th>
+              <th>User ID</th>
+              <th>IP</th>
+              <th>Details</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

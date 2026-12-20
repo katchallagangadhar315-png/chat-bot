@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat-Gpt</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/chat-ui.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Conversations sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <img src="/assets/logo.svg" alt="Chat-Gpt" />
+          <span id="brandName">Chat-Gpt</span>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="btn-icon" aria-label="Close sidebar" title="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" id="newChatBtn" class="btn-primary">
+          <span>＋</span> New Chat
+        </button>
+        <div class="search-box">
+          <input id="convSearchInput" type="search" placeholder="Search conversations..." aria-label="Search conversations" />
+        </div>
+      </div>
+
+      <nav id="convList" class="conv-list" aria-label="Saved conversations"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-meta">
+            <span id="userNameLabel" class="user-name">Loading...</span>
+            <span id="userRoleLabel" class="user-role"></span>
+          </div>
+          <button type="button" id="logoutBtn" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;">
+            Log out
+          </button>
+        </div>
+        <div class="sidebar-footer-links">
+          <button type="button" id="openKbBtn" class="btn-secondary" style="flex:1; font-size:0.8rem;">
+            Knowledge Base
+          </button>
+          <a id="adminLink" href="/admin.html" class="btn-secondary hidden" style="text-decoration:none; font-size:0.8rem;">
+            Admin
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="toggleSidebarBtn" class="btn-icon" aria-label="Toggle sidebar" title="Toggle sidebar">
+            ☰
+          </button>
+          <span id="activeChatTitle" class="topbar-title">New Chat</span>
+          <span id="guestQuotaPill" class="guest-pill hidden"></span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="exportTxtBtn" class="btn-secondary hidden" title="Export as TXT" aria-label="Export conversation as TXT">
+            TXT
+          </button>
+          <button type="button" id="exportPdfBtn" class="btn-secondary hidden" title="Export as PDF" aria-label="Export conversation as PDF">
+            PDF
+          </button>
+          <button type="button" id="themeBtn" class="btn-icon" aria-label="Toggle light or dark mode" title="Toggle theme">
+            🌙
+          </button>
+        </div>
+      </header>
+
+      <main id="chatScroll" class="chat-scroll" aria-live="polite">
+        <div id="chatColumn" class="chat-column"></div>
+      </main>
+
+      <button type="button" id="jumpLatestBtn" class="jump-latest-btn hidden" aria-label="Jump to latest message">
+        ↓ Jump to latest
+      </button>
+
+      <footer class="composer-wrap">
+        <form id="chatForm" class="composer-box">
+          <div id="imagePreviewStrip" class="image-preview-strip hidden" aria-label="Attached images"></div>
+          <input
+            id="imageFileInput"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            multiple
+            class="hidden"
+            aria-label="Choose images to attach"
+          />
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="8000"
+            placeholder="Message Chat-Gpt... (Enter to send, Shift+Enter for new line, paste or drop images)"
+            aria-label="Message input"
+          ></textarea>
+          <div class="composer-bar">
+            <div class="composer-left">
+              <button
+                type="button"
+                id="attachImageBtn"
+                class="btn-icon attach-btn"
+                aria-label="Attach images"
+                title="Attach images (PNG, JPG, WEBP, GIF)"
+              >
+                ＋
+              </button>
+              <button type="button" id="micBtn" class="btn-icon mic-btn" aria-label="Voice input" title="Voice input">
+                🎤
+              </button>
+              <label class="rag-toggle" title="Include uploaded knowledge-base documents">
+                <input type="checkbox" id="useRagToggle" checked />
+                <span>Knowledge Base</span>
+              </label>
+              <span id="charCounter" class="char-counter">0 / 8000</span>
+            </div>
+            <div class="composer-right">
+              <button type="button" id="stopBtn" class="btn-stop btn-circle-stop hidden" aria-label="Stop generating" title="Stop">■</button>
+              <button type="submit" id="sendBtn" class="btn-primary btn-circle-send" aria-label="Send message" title="Send">↑</button>
+            </div>
+          </div>
+        </form>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Knowledge Base Modal -->
+  <div id="kbModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="kbModalTitle">Knowledge Base Documents</span>
+        <button type="button" id="closeKbBtn" class="btn-icon" aria-label="Close knowledge base">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">
+          Upload PDF, TXT, or DOCX files. Answers will automatically cite relevant sections.
+        </p>
+        <form id="uploadForm" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input id="fileInput" type="file" accept=".pdf,.txt,.docx" aria-label="Choose document to upload" style="flex:1; min-width:180px;" />
+          <button type="submit" id="uploadSubmitBtn" class="btn-primary">Upload</button>
+        </form>
+        <div id="docList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="imageLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-toolbar">
+      <span id="lightboxCaption" class="lightbox-caption">Image Preview</span>
+      <div class="lightbox-actions">
+        <button type="button" id="lightboxZoomBtn" class="btn-secondary">Zoom</button>
+        <button type="button" id="lightboxDownloadBtn" class="btn-secondary">Download</button>
+        <button type="button" id="lightboxCloseBtn" class="btn-icon" aria-label="Close image viewer">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="Full size preview" />
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

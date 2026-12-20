@@ -1,0 +1,76 @@
+/* Light and Dark Theme Variables (ChatGPT-inspired neutral palette) */
+:root {
+  --bg-app: #ffffff;
+  --bg-sidebar: #f9f9f9;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f4f4f4;
+  --bg-hover: #ececec;
+  --bg-user-bubble: #f4f4f4;
+  --text-user-bubble: #0d0d0d;
+  --bg-bot-bubble: transparent;
+  --bg-code: #0d0d0d;
+  --text-code: #ececec;
+
+  --text-primary: #0d0d0d;
+  --text-secondary: #4a4a4a;
+  --text-muted: #737373;
+
+  --border-color: #e5e5e5;
+  --border-strong: #d4d4d4;
+
+  --accent: #10a37f;
+  --accent-hover: #0d8a6a;
+  --accent-soft: rgba(16, 163, 127, 0.12);
+
+  --send-bg: #0d0d0d;
+  --send-text: #ffffff;
+
+  --success: #10a37f;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.14);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+[data-theme="dark"] {
+  --bg-app: #212121;
+  --bg-sidebar: #171717;
+  --bg-surface: #212121;
+  --bg-surface-muted: #2f2f2f;
+  --bg-hover: #383838;
+  --bg-user-bubble: #2f2f2f;
+  --text-user-bubble: #ececec;
+  --bg-bot-bubble: transparent;
+  --bg-code: #0d0d0d;
+  --text-code: #ececec;
+
+  --text-primary: #ececec;
+  --text-secondary: #b4b4b4;
+  --text-muted: #8e8e8e;
+
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: #10a37f;
+  --accent-hover: #19c37d;
+  --accent-soft: rgba(16, 163, 127, 0.18);
+
+  --send-bg: #ffffff;
+  --send-text: #0d0d0d;
+
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
