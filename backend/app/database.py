@@ -12,16 +12,25 @@ class Base(DeclarativeBase):
     """Base class for all ORM models."""
 
 
+def normalize_database_url(raw_url: str) -> str:
+    """Normalize Render/Neon postgres:// and postgresql:// URLs to use psycopg v3, keeping sqlite untouched."""
+    url = (raw_url or "").strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 def _build_engine():
     settings = get_settings()
-    connect_args = {}
-    if settings.DATABASE_URL.startswith("sqlite"):
-        connect_args["check_same_thread"] = False
-    return create_engine(
-        settings.DATABASE_URL,
-        connect_args=connect_args,
-        pool_pre_ping=True,
-    )
+    db_url = normalize_database_url(settings.DATABASE_URL)
+    engine_kwargs = {"pool_pre_ping": True}
+    if db_url.startswith("sqlite"):
+        engine_kwargs["connect_args"] = {"check_same_thread": False}
+    else:
+        engine_kwargs["pool_recycle"] = 300
+    return create_engine(db_url, **engine_kwargs)
 
 
 engine = _build_engine()

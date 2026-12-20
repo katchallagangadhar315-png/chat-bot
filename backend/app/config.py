@@ -88,6 +88,16 @@ class Settings(BaseSettings):
             cleaned = cleaned[1:-1].strip()
         return cleaned
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def clean_database_url(cls, value: Optional[str]) -> str:
+        """Normalize DATABASE_URL and fall back to local SQLite if blank."""
+        default_sqlite = f"sqlite:///{(BACKEND_DIR / 'chatbot.db').as_posix()}"
+        if value is None:
+            return default_sqlite
+        cleaned = str(value).strip().strip('"').strip("'").strip()
+        return cleaned or default_sqlite
+
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod
     def normalize_origins(cls, value: str) -> str:

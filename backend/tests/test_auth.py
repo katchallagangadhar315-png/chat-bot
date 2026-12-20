@@ -87,6 +87,21 @@ def test_gemini_settings_cleaning_and_env_path(monkeypatch):
     assert s_empty.is_gemini_configured is False
 
 
+def test_database_url_normalization():
+    from app.config import Settings
+    from app.database import normalize_database_url
+
+    assert normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql+psycopg://user:pass@host:5432/db"
+    assert normalize_database_url("postgresql://user:pass@host/db?sslmode=require") == (
+        "postgresql+psycopg://user:pass@host/db?sslmode=require"
+    )
+    assert normalize_database_url("postgresql+psycopg://u:p@h/d") == "postgresql+psycopg://u:p@h/d"
+    assert normalize_database_url("sqlite:///./chatbot.db") == "sqlite:///./chatbot.db"
+
+    s_blank = Settings(DATABASE_URL="   ")
+    assert s_blank.DATABASE_URL.startswith("sqlite:///")
+
+
 def test_register_login_and_me(client):
     tc, _ = client
     reg = tc.post(
