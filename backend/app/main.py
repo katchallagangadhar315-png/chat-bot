@@ -96,11 +96,18 @@ app.add_middleware(
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    """Catch unhandled errors, log full details, and return a sanitized response."""
+    """Catch unhandled errors, log full details, and return a sanitized response with CORS headers."""
     logger.exception("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
+    headers = {}
+    origin = (request.headers.get("origin") or "").strip().rstrip("/")
+    if origin and origin in cors_allow_origins:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "true"
+        headers["Vary"] = "Origin"
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "An unexpected server error occurred. Please try again shortly."},
+        headers=headers,
     )
 
 

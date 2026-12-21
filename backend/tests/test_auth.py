@@ -68,6 +68,24 @@ def test_cors_preflight_vercel_origin(client):
         assert opt.headers.get("access-control-allow-credentials") == "true"
 
 
+def test_500_exception_response_includes_cors_headers():
+    import asyncio
+    from starlette.requests import Request
+    from app.main import global_exception_handler
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/auth/register",
+        "headers": [(b"origin", b"https://chat-bot-frontend-pearl.vercel.app")],
+    }
+    req = Request(scope)
+    resp = asyncio.run(global_exception_handler(req, RuntimeError("boom")))
+    assert resp.status_code == 500
+    assert resp.headers.get("access-control-allow-origin") == "https://chat-bot-frontend-pearl.vercel.app"
+    assert resp.headers.get("access-control-allow-credentials") == "true"
+
+
 def test_gemini_settings_cleaning_and_env_path(monkeypatch):
     from app.config import ENV_FILE, Settings
 
