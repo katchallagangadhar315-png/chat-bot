@@ -135,6 +135,18 @@ def test_database_url_normalization():
     assert s_blank.DATABASE_URL.startswith("sqlite:///")
 
 
+def test_postgres_schema_isolation_kwargs():
+    from app.database import get_engine_kwargs
+
+    pg_kwargs = get_engine_kwargs("postgresql+psycopg2://user:pass@host:5432/apphub_db")
+    assert pg_kwargs["connect_args"] == {"options": "-csearch_path=chatbot"}
+    assert pg_kwargs["pool_recycle"] == 300
+    assert "check_same_thread" not in pg_kwargs["connect_args"]
+
+    sqlite_kwargs = get_engine_kwargs("sqlite:///./chatbot.db")
+    assert sqlite_kwargs["connect_args"] == {"check_same_thread": False}
+
+
 def test_register_login_and_me(client):
     tc, _ = client
     reg = tc.post(

@@ -3,6 +3,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth import create_access_token, get_current_user, hash_password, verify_password
@@ -52,7 +53,14 @@ def register(payload: UserRegister, request: Request, db: Session = Depends(get_
         is_active=True,
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        ) from exc
     db.refresh(user)
 
     log_audit_event(db, "USER_REGISTERED", user_id=user.id, ip_address=get_client_ip(request), details=email)
@@ -105,7 +113,14 @@ def guest_session(request: Request, db: Session = Depends(get_db)) -> TokenRespo
         guest_message_count=0,
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        ) from exc
     db.refresh(user)
 
     log_audit_event(db, "GUEST_SESSION_CREATED", user_id=user.id, ip_address=get_client_ip(request))

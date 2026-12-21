@@ -56,19 +56,34 @@ def normalize_database_url(raw_url: str) -> str:
     return cleaned
 
 
+def get_engine_kwargs(db_url: str) -> dict:
+    """Build SQLAlchemy create_engine kwargs for SQLite or isolated PostgreSQL schema."""
+    kwargs: dict = {"pool_pre_ping": True}
+    if db_url.startswith("sqlite"):
+        kwargs["connect_args"] = {"check_same_thread": False}
+    else:
+        kwargs["connect_args"] = {"options": "-csearch_path=chatbot"}
+        kwargs["pool_recycle"] = 300
+    return kwargs
+
+
 def _build_engine():
     settings = get_settings()
     db_url = normalize_database_url(settings.DATABASE_URL)
-    engine_kwargs = {"pool_pre_ping": True}
-    if db_url.startswith("sqlite"):
-        engine_kwargs["connect_args"] = {"check_same_thread": False}
-    else:
-        engine_kwargs["pool_recycle"] = 300
-    return create_engine(db_url, **engine_kwargs)
+    return create_engine(db_url, **get_engine_kwargs(db_url))
 
 
 engine = _build_engine()
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def ensure_postgres_schema(target_engine=None) -> None:
+    """Create the dedicated 'chatbot' PostgreSQL schema if it does not exist yet."""
+    eng = target_engine or engine
+    if eng.dialect.name == "sqlite":
+        return
+    with eng.begin() as conn:
+        conn.execute(text("CREATE SCHEMA IF NOT EXISTS chatbot"))
 
 
 def ensure_schema_compatible(target_engine=None) -> None:

@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.auth import hash_password
 from app.config import ENV_FILE, get_settings
-from app.database import Base, SessionLocal, engine, ensure_schema_compatible
+from app.database import Base, SessionLocal, engine, ensure_postgres_schema, ensure_schema_compatible
 from app.models import User
 from app.routers import admin_router, auth_router, chat_router, feedback_router, image_router, upload_router
 from app.utils.logger import configure_logging, logger
@@ -47,6 +47,7 @@ async def lifespan(_app: FastAPI):
     settings.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     (settings.UPLOADS_DIR / "generated").mkdir(parents=True, exist_ok=True)
     (settings.UPLOADS_DIR / "images").mkdir(parents=True, exist_ok=True)
+    ensure_postgres_schema(engine)
     Base.metadata.create_all(bind=engine)
     ensure_schema_compatible(engine)
     _seed_admin_if_configured()
