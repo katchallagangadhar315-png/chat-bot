@@ -24,15 +24,17 @@ def normalize_database_url(raw_url: str) -> str:
 
     # Handle accidental copy-paste of a full `psql ...` command
     if cleaned.lower().startswith("psql ") or "psql " in cleaned.lower():
-        match = re.search(r"(postgres(?:ql)?://[^\s'\"]+)", cleaned, re.IGNORECASE)
+        match = re.search(r"(postgres(?:ql)?(?:\+psycopg2)?://[^\s'\"]+)", cleaned, re.IGNORECASE)
         if match:
             cleaned = match.group(1).strip().strip('"').strip("'")
 
     if cleaned.startswith("postgres://"):
-        cleaned = "postgresql://" + cleaned[len("postgres://") :]
+        cleaned = "postgresql+psycopg2://" + cleaned[len("postgres://") :]
+    elif cleaned.startswith("postgresql://"):
+        cleaned = "postgresql+psycopg2://" + cleaned[len("postgresql://") :]
 
     preview = cleaned[:15] + ("..." if len(cleaned) > 15 else "")
-    if not cleaned.startswith(("postgresql://", "sqlite://")):
+    if not cleaned.startswith(("postgresql+psycopg2://", "sqlite://")):
         msg = (
             f"Invalid DATABASE_URL (starts with '{preview}'). "
             "Paste Render's Internal Database URL starting with 'postgresql://' or 'postgres://' "

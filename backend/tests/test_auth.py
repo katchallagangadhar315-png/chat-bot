@@ -91,13 +91,19 @@ def test_database_url_normalization():
     from app.config import Settings
     from app.database import normalize_database_url
 
-    assert normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql://user:pass@host:5432/db"
-    assert normalize_database_url('  "postgres://user:pass@host:5432/db"  ') == "postgresql://user:pass@host:5432/db"
+    assert normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql+psycopg2://user:pass@host:5432/db"
+    assert (
+        normalize_database_url('  "postgres://user:pass@host:5432/db"  ')
+        == "postgresql+psycopg2://user:pass@host:5432/db"
+    )
     assert normalize_database_url("psql 'postgresql://user:pass@host/db?sslmode=require'") == (
-        "postgresql://user:pass@host/db?sslmode=require"
+        "postgresql+psycopg2://user:pass@host/db?sslmode=require"
     )
     assert normalize_database_url("postgresql://user:pass@host/db?sslmode=require") == (
-        "postgresql://user:pass@host/db?sslmode=require"
+        "postgresql+psycopg2://user:pass@host/db?sslmode=require"
+    )
+    assert normalize_database_url("postgresql+psycopg2://user:pass@host/db") == (
+        "postgresql+psycopg2://user:pass@host/db"
     )
     assert normalize_database_url("sqlite:///./chatbot.db") == "sqlite:///./chatbot.db"
     assert normalize_database_url("   ").startswith("sqlite:///")
