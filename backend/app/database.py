@@ -13,12 +13,10 @@ class Base(DeclarativeBase):
 
 
 def normalize_database_url(raw_url: str) -> str:
-    """Normalize Render/Neon postgres:// and postgresql:// URLs to use psycopg v3, keeping sqlite untouched."""
+    """Normalize Render/Heroku postgres:// URLs to postgresql:// while keeping sqlite untouched."""
     url = (raw_url or "").strip()
     if url.startswith("postgres://"):
-        return "postgresql+psycopg://" + url[len("postgres://") :]
-    if url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return "postgresql://" + url[len("postgres://") :]
     return url
 
 
