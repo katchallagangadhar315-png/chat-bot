@@ -92,10 +92,20 @@ def test_database_url_normalization():
     from app.database import normalize_database_url
 
     assert normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql://user:pass@host:5432/db"
+    assert normalize_database_url('  "postgres://user:pass@host:5432/db"  ') == "postgresql://user:pass@host:5432/db"
+    assert normalize_database_url("psql 'postgresql://user:pass@host/db?sslmode=require'") == (
+        "postgresql://user:pass@host/db?sslmode=require"
+    )
     assert normalize_database_url("postgresql://user:pass@host/db?sslmode=require") == (
         "postgresql://user:pass@host/db?sslmode=require"
     )
     assert normalize_database_url("sqlite:///./chatbot.db") == "sqlite:///./chatbot.db"
+    assert normalize_database_url("   ").startswith("sqlite:///")
+
+    with pytest.raises(ValueError) as exc_info:
+        normalize_database_url("dpg-secret123456789-a")
+    assert "Internal Database URL" in str(exc_info.value)
+    assert "secret123456789" not in str(exc_info.value)
 
     s_blank = Settings(DATABASE_URL="   ")
     assert s_blank.DATABASE_URL.startswith("sqlite:///")

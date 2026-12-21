@@ -1,11 +1,15 @@
 """SQLAlchemy database engine, session factory, and declarative base."""
 
+import re
 from typing import Generator
 
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.config import get_settings
+from app.config import BACKEND_DIR, get_settings
+from app.utils.logger import logger
 
 
 class Base(DeclarativeBase):
@@ -13,11 +17,41 @@ class Base(DeclarativeBase):
 
 
 def normalize_database_url(raw_url: str) -> str:
-    """Normalize Render/Heroku postgres:// URLs to postgresql:// while keeping sqlite untouched."""
-    url = (raw_url or "").strip()
-    if url.startswith("postgres://"):
-        return "postgresql://" + url[len("postgres://") :]
-    return url
+    """Normalize Render/Neon DATABASE_URL values and reject malformed strings with safe logging."""
+    cleaned = (raw_url or "").strip().strip('"').strip("'").strip()
+    if not cleaned:
+        return f"sqlite:///{(BACKEND_DIR / 'chatbot.db').as_posix()}"
+
+    # Handle accidental copy-paste of a full `psql ...` command
+    if cleaned.lower().startswith("psql ") or "psql " in cleaned.lower():
+        match = re.search(r"(postgres(?:ql)?://[^\s'\"]+)", cleaned, re.IGNORECASE)
+        if match:
+            cleaned = match.group(1).strip().strip('"').strip("'")
+
+    if cleaned.startswith("postgres://"):
+        cleaned = "postgresql://" + cleaned[len("postgres://") :]
+
+    preview = cleaned[:15] + ("..." if len(cleaned) > 15 else "")
+    if not cleaned.startswith(("postgresql://", "sqlite://")):
+        msg = (
+            f"Invalid DATABASE_URL (starts with '{preview}'). "
+            "Paste Render's Internal Database URL starting with 'postgresql://' or 'postgres://' "
+            "(not a 'dpg-...' Service ID or PSQL command)."
+        )
+        logger.error(msg)
+        raise ValueError(msg)
+
+    try:
+        make_url(cleaned)
+    except ArgumentError as exc:
+        msg = (
+            f"Invalid DATABASE_URL format (starts with '{preview}'). "
+            "Paste Render's Internal Database URL starting with 'postgresql://' or 'postgres://'."
+        )
+        logger.error(msg)
+        raise ValueError(msg) from exc
+
+    return cleaned
 
 
 def _build_engine():
