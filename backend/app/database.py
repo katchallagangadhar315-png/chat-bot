@@ -3,7 +3,7 @@
 import re
 from typing import Generator
 
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -70,7 +70,16 @@ def get_engine_kwargs(db_url: str) -> dict:
 def _build_engine():
     settings = get_settings()
     db_url = normalize_database_url(settings.DATABASE_URL)
-    return create_engine(db_url, **get_engine_kwargs(db_url))
+    eng = create_engine(db_url, **get_engine_kwargs(db_url))
+    if not db_url.startswith("sqlite"):
+        @event.listens_for(eng, "connect")
+        def _set_chatbot_search_path(dbapi_connection, _connection_record):
+            cursor = dbapi_connection.cursor()
+            try:
+                cursor.execute("SET search_path TO chatbot")
+            finally:
+                cursor.close()
+    return eng
 
 
 engine = _build_engine()
@@ -82,17 +91,22 @@ def ensure_postgres_schema(target_engine=None) -> None:
     eng = target_engine or engine
     if eng.dialect.name == "sqlite":
         return
-    with eng.begin() as conn:
+    with eng.connect() as conn:
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS chatbot"))
+        conn.execute(text("SET search_path TO chatbot"))
+        conn.commit()
+    eng.dialect.default_schema_name = "chatbot"
 
 
 def ensure_schema_compatible(target_engine=None) -> None:
     """Safely add new nullable columns to existing tables without data loss."""
     eng = target_engine or engine
     inspector = inspect(eng)
+    schema = "chatbot" if eng.dialect.name != "sqlite" else None
+    prefix = f"{schema}." if schema else ""
 
-    if inspector.has_table("messages"):
-        existing_cols = {col["name"] for col in inspector.get_columns("messages")}
+    if inspector.has_table("messages", schema=schema):
+        existing_cols = {col["name"] for col in inspector.get_columns("messages", schema=schema)}
         migrations = {
             "attachments_json": "TEXT",
             "image_url": "VARCHAR(500)",
@@ -103,13 +117,13 @@ def ensure_schema_compatible(target_engine=None) -> None:
         if missing:
             with eng.begin() as conn:
                 for col, col_type in missing:
-                    conn.execute(text(f"ALTER TABLE messages ADD COLUMN {col} {col_type}"))
+                    conn.execute(text(f"ALTER TABLE {prefix}messages ADD COLUMN {col} {col_type}"))
 
-    if inspector.has_table("images"):
-        img_cols = {col["name"] for col in inspector.get_columns("images")}
+    if inspector.has_table("images", schema=schema):
+        img_cols = {col["name"] for col in inspector.get_columns("images", schema=schema)}
         if "provider" not in img_cols:
             with eng.begin() as conn:
-                conn.execute(text("ALTER TABLE images ADD COLUMN provider VARCHAR(50)"))
+                conn.execute(text(f"ALTER TABLE {prefix}images ADD COLUMN provider VARCHAR(50)"))
 
 
 def get_db() -> Generator[Session, None, None]:
